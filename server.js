@@ -7,7 +7,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.get("/", (req, res) => {
-  res.send("<h1>Hello from Render!</h1><p>My Design Patterns project is online.</p>");
+  res.send("<h1>Hello, it's João Ferrão!</h1><p>My Design Patterns project is hosted here :)</p>");
 });
 
 app.listen(PORT, "0.0.0.0", () => {
