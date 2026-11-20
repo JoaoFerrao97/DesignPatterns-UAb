@@ -21,6 +21,7 @@ const readTemplate = (name) =>
 
 const CONFIG_TEMPLATE = readTemplate("config.html");
 const ACTIVITY_TEMPLATE = readTemplate("activity.html");
+const HOME_TEMPLATE = readTemplate("home.html");
 
 // Fills {{placeholders}}. A function is used as the replacement so "$" in
 // the content is never treated as a special replacement pattern.
@@ -124,4 +125,28 @@ function getActivityHTML(activityID, studentID) {
   return fillTemplate(ACTIVITY_TEMPLATE, { configuracao, perguntas, dados });
 }
 
-module.exports = { requestConfigUI, getActivityHTML };
+// ---------------------------------------------------------------------------
+// Home page (not part of the Inven!RA contract)
+// ---------------------------------------------------------------------------
+
+// GetHomeHTML() -> home page. The "Simular a Inven!RA" block gets one
+// dropdown per configuration parameter, with the same options as /config.
+function getHomeHTML() {
+  const db = Database.getInstance();
+  const params = db.queryConfigParams();
+  const options = db.getUIOptions();
+
+  const configFields = params
+    .map(({ name }) => {
+      const label = LABELS[name] || name;
+      const opts = (options[name] || [])
+        .map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`)
+        .join("");
+      return `<div class="campo"><label for="sim-${name}">${escapeHtml(label)}:</label><select id="sim-${name}" data-param="${name}">${opts}</select></div>`;
+    })
+    .join("\n  ");
+
+  return fillTemplate(HOME_TEMPLATE, { configFields });
+}
+
+module.exports = { requestConfigUI, getActivityHTML, getHomeHTML };

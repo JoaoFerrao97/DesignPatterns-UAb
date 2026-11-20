@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Activity Provider - Inven!RA</title>
+  <style>
+    section { border: 1px solid #888; border-radius: 8px; padding: 4px 16px 16px; margin: 20px 0; }
+    .nota { font-style: italic; }
+    .campo { margin: 6px 0; }
+    .campo label { display: inline-block; min-width: 230px; }
+    pre.resultado { background: #f4f4f4; color: #111; padding: 12px; overflow: auto; white-space: pre-wrap; display: none; }
+  </style>
+</head>
+<body>
+<h1>Hello, it's João Ferrão!</h1>
+<p>My Design Patterns project is hosted here :)</p>
+<h2>Activity Provider - Inven!RA</h2>
+
+<!-- ===================================================================== -->
+<section>
+  <h3>Semana 1 - Serviços pedidos à Inven!RA (entregue)</h3>
+  <p>Ficheiro de registo da atividade: <a href="/registo">/registo</a></p>
+  <p class="nota">Apenas para o professor - ligações para verificar cada serviço. Não fazem parte da interface da Inven!RA.</p>
+  <ul>
+    <li><a href="/config">/config</a> - página de configuração</li>
+    <li><a href="/json-params">/json-params</a> - parâmetros de configuração</li>
+    <li><a href="/deploy?activityID=teste123" rel="nofollow">/deploy?activityID=teste123</a> - deploy (cria uma instância de teste)</li>
+    <li><a href="/analytics-list">/analytics-list</a> - lista de analytics</li>
+    <li>POST /analytics com <code>{ "activityID": "..." }</code> - analytics (pedido POST feito pela Inven!RA)</li>
+  </ul>
+</section>
+
+<!-- ===================================================================== -->
+<section>
+  <h3>Em desenvolvimento - Execução da atividade (Provide activity)</h3>
+  <p class="nota">Experiência em curso, ainda não faz parte da entrega. Simula os pedidos da Inven!RA para testar o percurso completo de um aluno.</p>
+
+  <h4>1. Simular a Inven!RA: iniciar a atividade para um aluno</h4>
+  <p>Faz o deploy da atividade e envia o POST que a Inven!RA envia quando um aluno inicia a atividade.</p>
+  <div class="campo"><label for="sim-activity">activityID:</label><input id="sim-activity" type="text" value="teste1"></div>
+  <div class="campo"><label for="sim-student">Inven!RAstdID (aluno):</label><input id="sim-student" type="text" value="aluno1"></div>
+  {{configFields}}
+  <p><button id="iniciar" type="button">Iniciar atividade</button></p>
+  <pre id="resultado-iniciar" class="resultado"></pre>
+  <p id="link-aluno"></p>
+
+  <h4>2. Aluno: responder às perguntas</h4>
+  <p>Abra a ligação do aluno criada no passo 1, responda às perguntas e clique em "Submeter respostas".</p>
+
+  <h4>3. Simular a Inven!RA: pedir as analytics</h4>
+  <p>Com o mesmo activityID, mostra as analytics calculadas a partir das respostas. Um activityID sem alunos devolve os dados de exemplo.</p>
+  <div class="campo">
+    <label for="activity-id">activityID:</label>
+    <input id="activity-id" type="text" value="teste1">
+    <button id="testar-analytics" type="button">Testar POST /analytics</button>
+  </div>
+  <pre id="resultado-analytics" class="resultado"></pre>
+</section>
+
+<script>
+  function show(out, text) {
+    out.style.display = "block";
+    out.textContent = text;
+  }
+
+  // Step 1: deploy + "Provide activity" POST, exactly as Inven!RA sends them.
+  document.getElementById("iniciar").addEventListener("click", async () => {
+    const out = document.getElementById("resultado-iniciar");
+    const link = document.getElementById("link-aluno");
+    link.textContent = "";
+
+    const activityID = document.getElementById("sim-activity").value.trim();
+    const studentID = document.getElementById("sim-student").value.trim();
+    if (!activityID || !studentID) {
+      show(out, "Preencha o activityID e o Inven!RAstdID.");
+      return;
+    }
+
+    const json_params = {};
+    document.querySelectorAll("[data-param]").forEach((select) => {
+      json_params[select.dataset.param] = select.value;
+    });
+    const body = { activityID, "Inven!RAstdID": studentID, json_params };
+
+    try {
+      const deploy = await fetch("/deploy?activityID=" + encodeURIComponent(activityID));
+      const deployUrl = await deploy.text();
+
+      const res = await fetch("/atividade/" + encodeURIComponent(activityID), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const text = await res.text();
+
+      show(out,
+        "1) GET /deploy?activityID=" + activityID + "\n   HTTP " + deploy.status + " -> " + deployUrl + "\n\n" +
+        "2) POST /atividade/" + activityID + "\n   " + JSON.stringify(body, null, 2).split("\n").join("\n   ") +
+        "\n   HTTP " + res.status + " -> " + text);
+
+      if (res.ok) {
+        const a = document.createElement("a");
+        a.href = text;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = text;
+        link.append("Ligação do aluno: ", a);
+        document.getElementById("activity-id").value = activityID;
+      }
+    } catch (err) {
+      show(out, "Erro: " + err.message);
+    }
+  });
+
+  // Step 3: the POST that Inven!RA sends to analytics_url.
+  // An empty field sends {} to test the 400 error.
+  const analyticsButton = document.getElementById("testar-analytics");
+  const analyticsInput = document.getElementById("activity-id");
+  analyticsInput.addEventListener("keydown", (e) => { if (e.key === "Enter") analyticsButton.click(); });
+
+  analyticsButton.addEventListener("click", async () => {
+    const out = document.getElementById("resultado-analytics");
+    const activityID = analyticsInput.value.trim();
+    const body = activityID ? { activityID } : {};
+    show(out, "A enviar pedido: " + JSON.stringify(body));
+    try {
+      const res = await fetch("/analytics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      show(out, "Pedido: " + JSON.stringify(body) + "\n" +
+        "HTTP " + res.status + " " + res.statusText + "\n\n" + JSON.stringify(data, null, 2));
+    } catch (err) {
+      show(out, "Erro: " + err.message);
+    }
+  });
+</script>
+</body>
+</html>

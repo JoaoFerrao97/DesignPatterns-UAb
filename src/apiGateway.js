@@ -163,68 +163,9 @@ router.get("/registo", (req, res) => {
   });
 });
 
+// Home page -> UI Manager (template src/views/home.html)
 router.get("/", (req, res) => {
-  res.type("html").send(`<!doctype html>
-<html lang="pt">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Activity Provider - Inven!RA</title>
-</head>
-<body>
-<h1>Hello, it's João Ferrão!</h1>
-<p>My Design Patterns project is hosted here :)</p>
-<h2>Activity Provider - Inven!RA</h2>
-<p>Ficheiro de registo da atividade: <a href="/registo">/registo</a></p>
-
-<h3>Apenas para o professor - teste dos serviços</h3>
-<p>Ligações para verificar cada serviço do Activity Provider. Não fazem parte da interface da Inven!RA.</p>
-<ul>
-  <li><a href="/config">/config</a> - página de configuração</li>
-  <li><a href="/json-params">/json-params</a> - parâmetros de configuração</li>
-  <li><a href="/deploy?activityID=teste123" rel="nofollow">/deploy?activityID=teste123</a> - deploy (cria uma instância de teste)</li>
-  <li><a href="/analytics-list">/analytics-list</a> - lista de analytics</li>
-  <li>POST /analytics com <code>{ "activityID": "..." }</code> - analytics (pedido POST, use o campo e o botão abaixo)</li>
-</ul>
-
-<p>
-  <label for="activity-id">activityID:</label>
-  <input id="activity-id" type="text" value="teste123">
-  <button id="testar-analytics" type="button">Testar POST /analytics</button>
-</p>
-<pre id="resultado-analytics" style="background:#f4f4f4;color:#111;padding:12px;overflow:auto;white-space:pre-wrap;display:none"></pre>
-
-<script>
-  // Sends the same POST that Inven!RA sends to analytics_url, with the
-  // activityID typed in the field, and shows the status code and the JSON
-  // response on the page. An empty field sends {} to test the 400 error.
-  const button = document.getElementById("testar-analytics");
-  const input = document.getElementById("activity-id");
-  input.addEventListener("keydown", (e) => { if (e.key === "Enter") button.click(); });
-
-  button.addEventListener("click", async () => {
-    const out = document.getElementById("resultado-analytics");
-    const activityID = input.value.trim();
-    const body = activityID ? { activityID } : {};
-    out.style.display = "block";
-    out.textContent = "A enviar pedido: " + JSON.stringify(body);
-    try {
-      const res = await fetch("/analytics", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const data = await res.json();
-      out.textContent = "Pedido: " + JSON.stringify(body) + "\\n" +
-        "HTTP " + res.status + " " + res.statusText + "\\n\\n" + JSON.stringify(data, null, 2);
-    } catch (err) {
-      out.textContent = "Erro: " + err.message;
-    }
-  });
-</script>
-</body>
-</html>`);
+  res.type("html").send(uiManager.getHomeHTML());
 });
 
 module.exports = router;
