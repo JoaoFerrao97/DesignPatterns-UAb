@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Exercícios - Tratamento de Superfícies e Linhas de Orientação</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; line-height: 1.5; }
+    .config { background: #f2f4f7; color: #111; padding: 10px 14px; border-radius: 6px; }
+    fieldset.pergunta { border: 1px solid #ccc; border-radius: 6px; margin: 16px 0; padding: 12px 16px; }
+    fieldset.pergunta legend { font-weight: 600; padding: 0 4px; }
+    .tipo { font-size: 0.85em; color: #666; margin: 0 0 6px; }
+    label.opcao { display: block; margin: 4px 0; cursor: pointer; }
+    button { padding: 8px 16px; font-size: 1em; }
+    #mensagem { margin-top: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>Metal Fabrication Exercises</h1>
+  <p>Tratamento de Superfícies e Linhas de Orientação</p>
+
+  <div class="config">
+    <strong>Configuração definida pelo professor:</strong>
+    <ul>
+      {{configuracao}}
+    </ul>
+  </div>
+
+  <form id="exercicios">
+    {{perguntas}}
+    <button type="submit">Submeter respostas</button>
+  </form>
+  <p id="mensagem"></p>
+
+  <!-- Page data (no correct answers are sent to the browser) -->
+  <script id="dados" type="application/json">{{dados}}</script>
+
+  <script>
+    // Student Telemetry: every interaction is sent to the Activity Provider
+    // as { metric, value } (LogStudentInteraction).
+    const dados = JSON.parse(document.getElementById("dados").textContent);
+
+    function enviar(metric, value) {
+      return fetch(dados.telemetria, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ metric, value }),
+      });
+    }
+
+    // The student opened the page: which questions were shown.
+    const inicio = enviar("inicio", { perguntas: dados.perguntas });
+
+    // Each answer chosen (or changed) is logged.
+    document.querySelectorAll('#exercicios input[type="radio"]').forEach((input) => {
+      input.addEventListener("change", () => {
+        enviar("resposta", { pergunta: input.name, resposta: input.value });
+      });
+    });
+
+    // Submitting ends the attempt.
+    document.getElementById("exercicios").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const mensagem = document.getElementById("mensagem");
+      const respondidas = new Set(
+        [...document.querySelectorAll('#exercicios input[type="radio"]:checked')].map((i) => i.name)
+      ).size;
+
+      if (respondidas < dados.perguntas.length &&
+          !confirm("Respondeu a " + respondidas + " de " + dados.perguntas.length + " perguntas. Submeter mesmo assim?")) {
+        return;
+      }
+
+      try {
+        await inicio;
+        const res = await enviar("conclusao", { respondidas });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        document.querySelectorAll("#exercicios input, #exercicios button").forEach((el) => (el.disabled = true));
+        mensagem.textContent = "Respostas submetidas. Obrigado!";
+      } catch (err) {
+        mensagem.textContent = "Não foi possível submeter as respostas (" + err.message + "). Tente novamente.";
+      }
+    });
+  </script>
+</body>
+</html>

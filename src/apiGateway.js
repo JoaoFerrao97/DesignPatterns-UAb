@@ -9,6 +9,7 @@ const configurationManager = require("./configurationManager");
 const uiManager = require("./uiManager");
 const analyticsTracker = require("./analyticsTracker");
 const deployManager = require("./deployManager");
+const instanceManager = require("./instanceManager");
 
 const ACTIVITY_NAME =
   "Metal Fabrication Exercises - Tratamento de Superfícies e Linhas de Orientação";
@@ -88,6 +89,64 @@ router.post("/analytics", (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
+// Activity execution: Provide Activity and Student Telemetry.
+// ---------------------------------------------------------------------------
+
+// Provide Activity -> Instance Manager: InitActivity(activityID, Inven!RAstdID, json_params)
+// Inven!RA POSTs to the URL returned by the deploy:
+//   { "activityID": "...", "Inven!RAstdID": "...", "json_params": { ... } }
+// Replies with the URL the student is redirected to (text/plain).
+router.post("/atividade/:activityID", (req, res) => {
+  const { activityID } = req.params;
+  const body = req.body || {};
+  const studentID = body["Inven!RAstdID"];
+  const jsonParams = body.json_params ?? {};
+
+  if (!studentID) {
+    return res.status(400).json({ error: "Missing Inven!RAstdID in request body" });
+  }
+  if (body.activityID && String(body.activityID) !== activityID) {
+    return res.status(400).json({ error: "activityID in body does not match the URL" });
+  }
+  if (typeof jsonParams !== "object" || Array.isArray(jsonParams)) {
+    return res.status(400).json({ error: "json_params must be an object" });
+  }
+
+  const path = instanceManager.initActivity(activityID, String(studentID), jsonParams);
+  if (!path) {
+    return res.status(404).json({ error: "Activity not deployed" });
+  }
+  res.type("text/plain").send(`${baseUrl(req)}${path}`);
+});
+
+// Student's exercises page -> UI Manager: GetActivityHTML(activityID, Inven!RAstdID)
+router.get("/atividade/:activityID/aluno/:studentID", (req, res) => {
+  const { activityID, studentID } = req.params;
+  const html = uiManager.getActivityHTML(activityID, studentID);
+  if (!html) {
+    return res
+      .status(404)
+      .type("html")
+      .send("<h1>Atividade não encontrada</h1><p>Aceda à atividade através da Inven!RA.</p>");
+  }
+  res.type("html").send(html);
+});
+
+// Student Telemetry -> Analytics Tracker: LogStudentInteraction(activityID, Inven!RAstdID, metric, value)
+// Body: { "metric": "inicio" | "resposta" | "conclusao", "value": { ... } }
+router.post("/atividade/:activityID/aluno/:studentID/telemetria", (req, res) => {
+  const { activityID, studentID } = req.params;
+  const { metric, value } = req.body || {};
+
+  const result = analyticsTracker.logStudentInteraction(activityID, studentID, metric, value);
+  if (!result.ok) {
+    const status = result.error === "no_session" ? 404 : 400;
+    return res.status(status).json({ error: result.error });
+  }
+  res.status(204).end();
+});
+
+// ---------------------------------------------------------------------------
 // Helpers (not part of the Inven!RA contract)
 // ---------------------------------------------------------------------------
 
@@ -126,29 +185,39 @@ router.get("/", (req, res) => {
   <li><a href="/json-params">/json-params</a> - parâmetros de configuração</li>
   <li><a href="/deploy?activityID=teste123" rel="nofollow">/deploy?activityID=teste123</a> - deploy (cria uma instância de teste)</li>
   <li><a href="/analytics-list">/analytics-list</a> - lista de analytics</li>
-  <li>POST /analytics com <code>{ "activityID": "teste123" }</code> - analytics (pedido POST, use o botão abaixo)</li>
+  <li>POST /analytics com <code>{ "activityID": "..." }</code> - analytics (pedido POST, use o campo e o botão abaixo)</li>
 </ul>
 
 <p>
+  <label for="activity-id">activityID:</label>
+  <input id="activity-id" type="text" value="teste123">
   <button id="testar-analytics" type="button">Testar POST /analytics</button>
 </p>
 <pre id="resultado-analytics" style="background:#f4f4f4;color:#111;padding:12px;overflow:auto;white-space:pre-wrap;display:none"></pre>
 
 <script>
-  // Sends the same POST that Inven!RA sends to analytics_url and shows the
-  // status code and the JSON response on the page.
-  document.getElementById("testar-analytics").addEventListener("click", async () => {
+  // Sends the same POST that Inven!RA sends to analytics_url, with the
+  // activityID typed in the field, and shows the status code and the JSON
+  // response on the page. An empty field sends {} to test the 400 error.
+  const button = document.getElementById("testar-analytics");
+  const input = document.getElementById("activity-id");
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") button.click(); });
+
+  button.addEventListener("click", async () => {
     const out = document.getElementById("resultado-analytics");
+    const activityID = input.value.trim();
+    const body = activityID ? { activityID } : {};
     out.style.display = "block";
-    out.textContent = "A enviar pedido...";
+    out.textContent = "A enviar pedido: " + JSON.stringify(body);
     try {
       const res = await fetch("/analytics", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ activityID: "teste123" }),
+        body: JSON.stringify(body),
       });
       const data = await res.json();
-      out.textContent = "HTTP " + res.status + " " + res.statusText + "\\n\\n" + JSON.stringify(data, null, 2);
+      out.textContent = "Pedido: " + JSON.stringify(body) + "\\n" +
+        "HTTP " + res.status + " " + res.statusText + "\\n\\n" + JSON.stringify(data, null, 2);
     } catch (err) {
       out.textContent = "Erro: " + err.message;
     }

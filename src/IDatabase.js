@@ -21,6 +21,7 @@ class IDatabase {
     "getDeployment",
     "saveSessionParams",
     "getSessionConfig",
+    "queryQuestions",
     "saveAnalyticsData",
     "getAnalyticsData",
   ];
@@ -59,6 +60,11 @@ class IDatabase {
     throw new Error("Not implemented: getSessionConfig");
   }
 
+  /** QueryQuestions(json_params) -> questions that fit the configuration ({} = all) */
+  queryQuestions(jsonParams) {
+    throw new Error("Not implemented: queryQuestions");
+  }
+
   // ---- Analytics Tracker --------------------------------------------------
 
   /** QueryAnalyticsSchema() -> { qualAnalytics: [...], quantAnalytics: [...] } */
@@ -66,7 +72,7 @@ class IDatabase {
     throw new Error("Not implemented: queryAnalyticsSchema");
   }
 
-  /** GetAnalyticsData(activityID) -> [{ studentID, metrics: { name: value } }] */
+  /** GetAnalyticsData(activityID) -> [{ studentID, interactions: [{ metric, value, timestamp }] }] */
   getAnalyticsData(activityID) {
     throw new Error("Not implemented: getAnalyticsData");
   }
@@ -90,9 +96,9 @@ class IDatabase {
     throw new Error("Not implemented: saveSessionParams");
   }
 
-  // ---- Student Telemetry --------------------------------------------------
+  // ---- Analytics Tracker (Student Telemetry) -------------------------------
 
-  /** SaveAnalyticsData(activityID, Inven!RAstdID, metric, value) -> void */
+  /** SaveAnalyticsData(activityID, Inven!RAstdID, metric, value) -> void (appends) */
   saveAnalyticsData(activityID, studentID, metric, value) {
     throw new Error("Not implemented: saveAnalyticsData");
   }
