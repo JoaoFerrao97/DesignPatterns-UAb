@@ -1,0 +1,133 @@
+[
+  {
+    "studentID": "1001",
+    "interactions": [
+      {
+        "metric": "inicio",
+        "value": {
+          "perguntas": [
+            "geral-1",
+            "trat-galvanizacao",
+            "metal-aco-carbono",
+            "norma-128-ocultas",
+            "norma-128-cota"
+          ]
+        },
+        "timestamp": "2026-11-20T10:00:00.000Z"
+      },
+      {
+        "metric": "resposta",
+        "value": {
+          "pergunta": "geral-1",
+          "resposta": "true"
+        },
+        "timestamp": "2026-11-20T10:02:10.000Z"
+      },
+      {
+        "metric": "resposta",
+        "value": {
+          "pergunta": "trat-galvanizacao",
+          "resposta": "Galvanização"
+        },
+        "timestamp": "2026-11-20T10:06:30.000Z"
+      },
+      {
+        "metric": "resposta",
+        "value": {
+          "pergunta": "metal-aco-carbono",
+          "resposta": "true"
+        },
+        "timestamp": "2026-11-20T10:09:05.000Z"
+      },
+      {
+        "metric": "resposta",
+        "value": {
+          "pergunta": "norma-128-ocultas",
+          "resposta": "Tracejada"
+        },
+        "timestamp": "2026-11-20T10:14:40.000Z"
+      },
+      {
+        "metric": "resposta",
+        "value": {
+          "pergunta": "norma-128-cota",
+          "resposta": "Contínua grossa"
+        },
+        "timestamp": "2026-11-20T10:19:15.000Z"
+      },
+      {
+        "metric": "conclusao",
+        "value": {},
+        "timestamp": "2026-11-20T10:21:00.000Z"
+      }
+    ]
+  },
+  {
+    "studentID": "1002",
+    "interactions": [
+      {
+        "metric": "inicio",
+        "value": {
+          "perguntas": [
+            "geral-1",
+            "trat-galvanizacao",
+            "metal-aco-carbono"
+          ]
+        },
+        "timestamp": "2026-11-20T11:00:00.000Z"
+      },
+      {
+        "metric": "resposta",
+        "value": {
+          "pergunta": "geral-1",
+          "resposta": "false"
+        },
+        "timestamp": "2026-11-20T11:03:00.000Z"
+      },
+      {
+        "metric": "resposta",
+        "value": {
+          "pergunta": "geral-1",
+          "resposta": "true"
+        },
+        "timestamp": "2026-11-20T11:04:20.000Z"
+      },
+      {
+        "metric": "resposta",
+        "value": {
+          "pergunta": "trat-galvanizacao",
+          "resposta": "Anodização"
+        },
+        "timestamp": "2026-11-20T11:09:00.000Z"
+      },
+      {
+        "metric": "resposta",
+        "value": {
+          "pergunta": "metal-aco-carbono",
+          "resposta": "true"
+        },
+        "timestamp": "2026-11-20T11:13:30.000Z"
+      },
+      {
+        "metric": "conclusao",
+        "value": {},
+        "timestamp": "2026-11-20T11:15:40.000Z"
+      }
+    ]
+  },
+  {
+    "studentID": "1003",
+    "interactions": [
+      {
+        "metric": "inicio",
+        "value": {
+          "perguntas": [
+            "geral-1",
+            "geral-2"
+          ]
+        },
+        "timestamp": "2026-11-20T12:00:00.000Z"
+      }
+    ]
+  }
+]

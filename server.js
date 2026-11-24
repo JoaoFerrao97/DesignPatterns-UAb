@@ -1,7 +1,5 @@
 const express = require("express");
-
-const apiGateway = require("./src/apiGateway");
-
+const apiGateway = require("./src/ApiGatewayComponent/apiGateway");
 const app = express();
 
 // Render sits behind a proxy; this makes req.protocol report "https" there.

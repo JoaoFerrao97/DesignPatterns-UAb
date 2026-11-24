@@ -1,0 +1,18 @@
+{
+  "qualAnalytics": [
+    {
+      "name": "log_com_registo_de_operacoes",
+      "type": "text/plain"
+    }
+  ],
+  "quantAnalytics": [
+    {
+      "name": "percentagem_de_acerto",
+      "type": "integer"
+    },
+    {
+      "name": "tempo_ate_conclusao",
+      "type": "integer"
+    }
+  ]
+}

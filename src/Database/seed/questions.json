@@ -1,0 +1,247 @@
+[
+  {
+    "id": "geral-1",
+    "tipo": "verdadeiro_falso",
+    "enunciado": "A corrosão do aço é um processo eletroquímico.",
+    "correta": true,
+    "etiquetas": {}
+  },
+  {
+    "id": "geral-2",
+    "tipo": "escolha_multipla",
+    "enunciado": "Antes de aplicar um revestimento ou tratamento de superfície, qual é o passo essencial?",
+    "opcoes": [
+      "Limpeza e preparação da superfície",
+      "Aquecer a peça até ao ponto de fusão",
+      "Aplicar o revestimento sem qualquer preparação",
+      "Arrefecer a peça em água"
+    ],
+    "correta": "Limpeza e preparação da superfície",
+    "etiquetas": {}
+  },
+  {
+    "id": "trat-decapagem",
+    "tipo": "verdadeiro_falso",
+    "enunciado": "A decapagem remove óxidos, calamina e outras impurezas da superfície do metal.",
+    "correta": true,
+    "etiquetas": {
+      "tipos_de_tratamento_de_superficie_dos_metais": "Decapagem"
+    }
+  },
+  {
+    "id": "trat-galvanizacao",
+    "tipo": "escolha_multipla",
+    "enunciado": "Qual o tratamento que reveste o aço com zinco para o proteger da corrosão?",
+    "opcoes": [
+      "Galvanização",
+      "Anodização",
+      "Polimento",
+      "Decapagem"
+    ],
+    "correta": "Galvanização",
+    "etiquetas": {
+      "tipos_de_tratamento_de_superficie_dos_metais": "Galvanização"
+    }
+  },
+  {
+    "id": "trat-galvanizacao-vf",
+    "tipo": "verdadeiro_falso",
+    "enunciado": "Na galvanização por imersão a quente, a peça de aço é mergulhada em zinco fundido.",
+    "correta": true,
+    "etiquetas": {
+      "tipos_de_tratamento_de_superficie_dos_metais": "Galvanização"
+    }
+  },
+  {
+    "id": "trat-anodizacao",
+    "tipo": "escolha_multipla",
+    "enunciado": "Que tratamento forma, por via eletroquímica, uma camada de óxido protetora no alumínio?",
+    "opcoes": [
+      "Anodização",
+      "Galvanização",
+      "Pintura eletrostática",
+      "Decapagem"
+    ],
+    "correta": "Anodização",
+    "etiquetas": {
+      "tipos_de_tratamento_de_superficie_dos_metais": "Anodização"
+    }
+  },
+  {
+    "id": "trat-anodizacao-vf",
+    "tipo": "verdadeiro_falso",
+    "enunciado": "A anodização é aplicada sobretudo ao alumínio e às suas ligas.",
+    "correta": true,
+    "etiquetas": {
+      "tipos_de_tratamento_de_superficie_dos_metais": "Anodização"
+    }
+  },
+  {
+    "id": "trat-pintura",
+    "tipo": "escolha_multipla",
+    "enunciado": "Na pintura eletrostática a pó, o que faz o pó aderir à peça antes da cura no forno?",
+    "opcoes": [
+      "A atração eletrostática entre o pó carregado e a peça ligada à terra",
+      "Uma cola aplicada previamente",
+      "O calor da peça",
+      "A humidade do ar"
+    ],
+    "correta": "A atração eletrostática entre o pó carregado e a peça ligada à terra",
+    "etiquetas": {
+      "tipos_de_tratamento_de_superficie_dos_metais": "Pintura eletrostática"
+    }
+  },
+  {
+    "id": "trat-polimento",
+    "tipo": "verdadeiro_falso",
+    "enunciado": "O polimento aumenta a rugosidade da superfície.",
+    "correta": false,
+    "etiquetas": {
+      "tipos_de_tratamento_de_superficie_dos_metais": "Polimento"
+    }
+  },
+  {
+    "id": "metal-aco-carbono",
+    "tipo": "verdadeiro_falso",
+    "enunciado": "O aço carbono sem proteção oxida (enferruja) facilmente em ambientes húmidos.",
+    "correta": true,
+    "etiquetas": {
+      "tipos_de_metais": "Aço carbono"
+    }
+  },
+  {
+    "id": "metal-inox",
+    "tipo": "escolha_multipla",
+    "enunciado": "A resistência à corrosão do aço inoxidável deve-se principalmente a que elemento de liga?",
+    "opcoes": [
+      "Crómio",
+      "Carbono",
+      "Chumbo",
+      "Enxofre"
+    ],
+    "correta": "Crómio",
+    "etiquetas": {
+      "tipos_de_metais": "Aço inoxidável"
+    }
+  },
+  {
+    "id": "metal-aluminio",
+    "tipo": "verdadeiro_falso",
+    "enunciado": "O alumínio forma naturalmente uma fina camada de óxido que o protege da corrosão.",
+    "correta": true,
+    "etiquetas": {
+      "tipos_de_metais": "Alumínio"
+    }
+  },
+  {
+    "id": "metal-cobre",
+    "tipo": "verdadeiro_falso",
+    "enunciado": "O cobre exposto à atmosfera forma, com o tempo, uma pátina esverdeada.",
+    "correta": true,
+    "etiquetas": {
+      "tipos_de_metais": "Cobre"
+    }
+  },
+  {
+    "id": "metal-latao",
+    "tipo": "escolha_multipla",
+    "enunciado": "O latão é uma liga de cobre com:",
+    "opcoes": [
+      "Zinco",
+      "Estanho",
+      "Ferro",
+      "Alumínio"
+    ],
+    "correta": "Zinco",
+    "etiquetas": {
+      "tipos_de_metais": "Latão"
+    }
+  },
+  {
+    "id": "norma-128-ocultas",
+    "tipo": "escolha_multipla",
+    "enunciado": "Segundo a ISO 128, que tipo de linha representa arestas invisíveis (ocultas)?",
+    "opcoes": [
+      "Tracejada",
+      "Contínua grossa",
+      "Traço-ponto fina",
+      "Contínua fina"
+    ],
+    "correta": "Tracejada",
+    "etiquetas": {
+      "normas_a_utilizar": "ISO 128 (linhas de desenho)"
+    }
+  },
+  {
+    "id": "norma-128-eixo",
+    "tipo": "verdadeiro_falso",
+    "enunciado": "Segundo a ISO 128, as linhas de eixo representam-se com traço contínuo grosso.",
+    "correta": false,
+    "etiquetas": {
+      "normas_a_utilizar": "ISO 128 (linhas de desenho)"
+    }
+  },
+  {
+    "id": "norma-128-cota",
+    "tipo": "escolha_multipla",
+    "enunciado": "Segundo a ISO 128, que tipo de linha se usa para as linhas de cota?",
+    "opcoes": [
+      "Contínua fina",
+      "Contínua grossa",
+      "Tracejada",
+      "Traço-ponto grossa"
+    ],
+    "correta": "Contínua fina",
+    "etiquetas": {
+      "normas_a_utilizar": "ISO 128 (linhas de desenho)"
+    }
+  },
+  {
+    "id": "norma-1101",
+    "tipo": "escolha_multipla",
+    "enunciado": "A norma ISO 1101 define:",
+    "opcoes": [
+      "Tolerâncias geométricas (forma, orientação, localização e batimento)",
+      "Graus de preparação de superfícies de aço",
+      "Tipos de linhas de desenho",
+      "A composição química dos aços"
+    ],
+    "correta": "Tolerâncias geométricas (forma, orientação, localização e batimento)",
+    "etiquetas": {
+      "normas_a_utilizar": "ISO 1101 (tolerâncias geométricas)"
+    }
+  },
+  {
+    "id": "norma-1101-orientacao",
+    "tipo": "verdadeiro_falso",
+    "enunciado": "Na ISO 1101, o paralelismo e a perpendicularidade são tolerâncias de orientação.",
+    "correta": true,
+    "etiquetas": {
+      "normas_a_utilizar": "ISO 1101 (tolerâncias geométricas)"
+    }
+  },
+  {
+    "id": "norma-8501",
+    "tipo": "escolha_multipla",
+    "enunciado": "A norma ISO 8501-1 serve para avaliar:",
+    "opcoes": [
+      "O grau de limpeza de superfícies de aço antes da pintura",
+      "As tolerâncias geométricas de uma peça",
+      "Os tipos de linhas num desenho técnico",
+      "A dureza de um metal"
+    ],
+    "correta": "O grau de limpeza de superfícies de aço antes da pintura",
+    "etiquetas": {
+      "normas_a_utilizar": "ISO 8501-1 (preparação de superfícies)"
+    }
+  },
+  {
+    "id": "norma-8501-sa3",
+    "tipo": "verdadeiro_falso",
+    "enunciado": "Na ISO 8501-1, o grau Sa 3 corresponde a uma limpeza por jato abrasivo até ao aço visualmente limpo.",
+    "correta": true,
+    "etiquetas": {
+      "normas_a_utilizar": "ISO 8501-1 (preparação de superfícies)"
+    }
+  }
+]

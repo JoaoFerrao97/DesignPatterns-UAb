@@ -1,0 +1,21 @@
+{
+  "tipos_de_tratamento_de_superficie_dos_metais": [
+    "Decapagem",
+    "Galvanização",
+    "Anodização",
+    "Pintura eletrostática",
+    "Polimento"
+  ],
+  "tipos_de_metais": [
+    "Aço carbono",
+    "Aço inoxidável",
+    "Alumínio",
+    "Cobre",
+    "Latão"
+  ],
+  "normas_a_utilizar": [
+    "ISO 1101 (tolerâncias geométricas)",
+    "ISO 128 (linhas de desenho)",
+    "ISO 8501-1 (preparação de superfícies)"
+  ]
+}

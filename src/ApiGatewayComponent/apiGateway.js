@@ -1,61 +1,22 @@
-// API Gateway - Component
 // Single entry point for the requests coming from Inven!RA. Each route only
 // validates the request and forwards it to the right internal component.
 // No business logic lives here.
 
 const express = require("express");
-
-const configurationManager = require("./configurationManager");
-const uiManager = require("./uiManager");
-const analyticsTracker = require("./analyticsTracker");
-const deployManager = require("./deployManager");
-const instanceManager = require("./instanceManager");
-
-const ACTIVITY_NAME =
-  "Metal Fabrication Exercises - Tratamento de Superfícies e Linhas de Orientação";
-
-function baseUrl(req) {
-  return `${req.protocol}://${req.get("host")}`;
-}
-
-// Components return links to this server as paths ("/..."). Before replying
-// to Inven!RA, turn every analytic of type "URL" that is a path into a full
-// URL, using this server's address.
-function withFullUrls(studentsAnalytics, base) {
-  const fix = (list) =>
-    list.map((a) =>
-      a.type === "URL" && typeof a.value === "string" && a.value.startsWith("/")
-        ? { ...a, value: `${base}${a.value}` }
-        : a
-    );
-  return studentsAnalytics.map((s) => ({
-    ...s,
-    quantAnalytics: fix(s.quantAnalytics),
-    qualAnalytics: fix(s.qualAnalytics),
-  }));
-}
-
-// Components return links to this server as paths ("/..."). Before replying
-// to Inven!RA, turn every analytic of type "URL" that is a path into a full
-// URL, using this server's address.
-function withFullUrls(studentsAnalytics, base) {
-  const fix = (list) =>
-    list.map((a) =>
-      a.type === "URL" && typeof a.value === "string" && a.value.startsWith("/")
-        ? { ...a, value: `${base}${a.value}` }
-        : a
-    );
-  return studentsAnalytics.map((s) => ({
-    ...s,
-    quantAnalytics: fix(s.quantAnalytics),
-    qualAnalytics: fix(s.qualAnalytics),
-  }));
-}
-
 const router = express.Router();
 
+// Other Components
+const configurationManager = require("../configurationManager");
+const uiManager = require("../UI_Manager/uiManager");
+const analyticsTracker = require("../analyticsTracker");
+const deployManager = require("../deployManager");
+const instanceManager = require("../instanceManager");
+
+const { baseUrl, withFullUrls } = require("./urlHelpers");
+
+
 // ---------------------------------------------------------------------------
-// The five fixed URLs listed in the activity registration file.
+// URLs and delegation for the proper components. (It was done for the 1st Week of Chapter 4)
 // ---------------------------------------------------------------------------
 
 router.get("/config", (req, res) => {
@@ -88,14 +49,12 @@ router.post("/analytics", (req, res) => {
   res.json(withFullUrls(analytics, baseUrl(req)));
 });
 
+
+
 // ---------------------------------------------------------------------------
 // Activity execution: Provide Activity and Student Telemetry.
 // ---------------------------------------------------------------------------
 
-// Provide Activity -> Instance Manager: InitActivity(activityID, Inven!RAstdID, json_params)
-// Inven!RA POSTs to the URL returned by the deploy:
-//   { "activityID": "...", "Inven!RAstdID": "...", "json_params": { ... } }
-// Replies with the URL the student is redirected to (text/plain).
 router.post("/atividade/:activityID", (req, res) => {
   const { activityID } = req.params;
   const body = req.body || {};
@@ -119,7 +78,6 @@ router.post("/atividade/:activityID", (req, res) => {
   res.type("text/plain").send(`${baseUrl(req)}${path}`);
 });
 
-// Student's exercises page -> UI Manager: GetActivityHTML(activityID, Inven!RAstdID)
 router.get("/atividade/:activityID/aluno/:studentID", (req, res) => {
   const { activityID, studentID } = req.params;
   const html = uiManager.getActivityHTML(activityID, studentID);
@@ -132,8 +90,6 @@ router.get("/atividade/:activityID/aluno/:studentID", (req, res) => {
   res.type("html").send(html);
 });
 
-// Student Telemetry -> Analytics Tracker: LogStudentInteraction(activityID, Inven!RAstdID, metric, value)
-// Body: { "metric": "inicio" | "resposta" | "conclusao", "value": { ... } }
 router.post("/atividade/:activityID/aluno/:studentID/telemetria", (req, res) => {
   const { activityID, studentID } = req.params;
   const { metric, value } = req.body || {};
@@ -146,15 +102,17 @@ router.post("/atividade/:activityID/aluno/:studentID/telemetria", (req, res) => 
   res.status(204).end();
 });
 
+
+
 // ---------------------------------------------------------------------------
-// Helpers (not part of the Inven!RA contract)
+// Helpers (not part of the Inven!RA contract) - Just an example for the front end of the Web Service
 // ---------------------------------------------------------------------------
 
 // Activity registration file (ficheiro de registo) with this server's URLs.
 router.get("/registo", (req, res) => {
   const base = baseUrl(req);
   res.json({
-    name: ACTIVITY_NAME,
+    name: "Metal Fabrication Exercises - Tratamento de Superfícies e Linhas de Orientação",
     config_url: `${base}/config`,
     json_params_url: `${base}/json-params`,
     user_url: `${base}/deploy`,

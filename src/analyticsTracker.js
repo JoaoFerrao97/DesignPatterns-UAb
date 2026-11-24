@@ -1,20 +1,18 @@
 // Analytics Tracker - Component
 // Interfaces - IAnalyticsSchema, IAnalyticsData, ITrackableData
 //
-// - GetAnalyticsSchema(): which analytics the activity collects.
 // - LogStudentInteraction(activityID, Inven!RAstdID, metric, value): records
 //   each interaction of a student with the exercises (Student Telemetry).
 // - GetAnalytics(activityID): reads the raw interactions, asks the Analytics
 //   Analyzer to evaluate them and returns the results in Inven!RA's format.
 // It holds no data itself: everything is read from / saved to the Database.
 
-const Database = require("./database");
+const Database = require("./Database/database");
 const analyticsAnalyzer = require("./analyticsAnalyzer");
 
 // Interactions the exercises page can send.
 const METRICS = ["inicio", "resposta", "conclusao"];
 
-// GetAnalyticsSchema() -> { qualAnalytics, quantAnalytics }
 function getAnalyticsSchema() {
   return Database.getInstance().queryAnalyticsSchema();
 }
@@ -33,8 +31,6 @@ function logStudentInteraction(activityID, studentID, metric, value) {
     return { ok: false, error: "invalid_metric" };
   }
 
-  // The questions of this session are decided by the server (same rule the
-  // UI Manager uses to build the page), never taken from the browser.
   const sessionQuestions = db.queryQuestions(config).map((q) => q.id);
 
   if (metric === "inicio") {
@@ -54,19 +50,17 @@ function logStudentInteraction(activityID, studentID, metric, value) {
     value = {};
   }
 
-  db.saveAnalyticsData(activityID, studentID, metric, value); // SaveAnalyticsData()
+  db.saveAnalyticsData(activityID, studentID, metric, value);
   return { ok: true };
 }
 
-// GetAnalytics(activityID) -> analytics of every student, Inven!RA format.
-// A metric with no value yet (e.g. time before submitting) is null.
 function getAnalytics(activityID) {
   const db = Database.getInstance();
   const schema = db.queryAnalyticsSchema();
 
-  const records = db.getAnalyticsData(activityID); // GetAnalyticsData(activityID)
-  const questions = db.queryQuestions(); // answer key (whole bank)
-  const results = analyticsAnalyzer.evaluateAnalytics({ records, questions }); // EvaluateAnalytics()
+  const records = db.getAnalyticsData(activityID);
+  const questions = db.queryQuestions();
+  const results = analyticsAnalyzer.evaluateAnalytics({ records, questions });
 
   return results.map(({ studentID, metrics }) => {
     const withValues = (list) =>

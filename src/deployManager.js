@@ -15,7 +15,7 @@
 // existing instance is kept and the same path is returned, so links already
 // handed to students never change.
 
-const Database = require("./database");
+const Database = require("./Database/database");
 
 function deployActivity(activityID) {
   const db = Database.getInstance();
