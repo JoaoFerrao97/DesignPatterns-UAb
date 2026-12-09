@@ -4,7 +4,9 @@
 // - LogStudentInteraction(activityID, Inven!RAstdID, metric, value): records
 //   each interaction of a student with the exercises (Student Telemetry).
 // - GetAnalytics(activityID): reads the raw interactions, asks the Analytics
-//   Analyzer to evaluate them and returns the results in Inven!RA's format.
+//   Analyzer to evaluate them and returns the results in the INTERNAL format
+//   ([{ studentID, metrics }]). The Inven!RA Adapter converts them to
+//   Inven!RA's format.
 // It holds no data itself: everything is read from / saved to the Database.
 
 const Database = require("./Database/database");
@@ -55,24 +57,13 @@ function logStudentInteraction(activityID, studentID, metric, value) {
   return { ok: true };
 }
 
+// GetAnalytics(activityID) -> [{ studentID, metrics: { name: value } }]
 function getAnalytics(activityID) {
   const db = Database.getInstance();
-  const schema = db.queryAnalyticsSchema();
 
   const records = db.getAnalyticsData(activityID);
   const questions = db.queryQuestions();
-  const results = analyticsAnalyzer.evaluateAnalytics({ records, questions });
-
-  return results.map(({ studentID, metrics }) => {
-    const withValues = (list) =>
-      list.map(({ name, type }) => ({ name, type, value: metrics[name] ?? null }));
-
-    return {
-      inveniraStdID: studentID,
-      quantAnalytics: withValues(schema.quantAnalytics),
-      qualAnalytics: withValues(schema.qualAnalytics),
-    };
-  });
+  return analyticsAnalyzer.evaluateAnalytics({ records, questions });
 }
 
 module.exports = { getAnalyticsSchema, logStudentInteraction, getAnalytics };

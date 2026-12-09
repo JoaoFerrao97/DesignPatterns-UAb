@@ -9,10 +9,18 @@ const router = express.Router();
 const configurationManager = require("../configurationManager");
 const uiManager = require("../UI_Manager/uiManager");
 const analyticsTracker = require("../analyticsTracker");
-const deployManager = require("../deployManager");
-const instanceManager = require("../instanceManager");
+
+// Inven!RA's requests in Inven!RA's format go through the Adapter (Target:
+// IInvenRA), which translates them to the internal components and back.
+const { invenRAAdapter } = require("../InvenRAAdapter/invenRAAdapter");
 
 const { baseUrl, withFullUrls } = require("./urlHelpers");
+
+// Adapter error -> HTTP status ("not_deployed" is the only "not found").
+function sendError(res, result) {
+  const status = result.error === "not_deployed" ? 404 : 400;
+  return res.status(status).json({ error: result.message });
+}
 
 
 // ---------------------------------------------------------------------------
@@ -28,12 +36,9 @@ router.get("/json-params", (req, res) => {
 });
 
 router.get("/deploy", (req, res) => {
-  const { activityID } = req.query;
-  if (!activityID) {
-    return res.status(400).json({ error: "Missing activityID query parameter" });
-  }
-  const path = deployManager.deployActivity(activityID);
-  res.type("text/plain").send(`${baseUrl(req)}${path}`);
+  const result = invenRAAdapter.deploy(req.query);
+  if (!result.ok) return sendError(res, result);
+  res.type("text/plain").send(`${baseUrl(req)}${result.path}`);
 });
 
 router.get("/analytics-list", (req, res) => {
@@ -41,12 +46,9 @@ router.get("/analytics-list", (req, res) => {
 });
 
 router.post("/analytics", (req, res) => {
-  const activityID = req.body && req.body.activityID;
-  if (!activityID) {
-    return res.status(400).json({ error: "Missing activityID in request body" });
-  }
-  const analytics = analyticsTracker.getAnalytics(activityID);
-  res.json(withFullUrls(analytics, baseUrl(req)));
+  const result = invenRAAdapter.provideAnalytics(req.body);
+  if (!result.ok) return sendError(res, result);
+  res.json(withFullUrls(result.analytics, baseUrl(req)));
 });
 
 
@@ -56,26 +58,9 @@ router.post("/analytics", (req, res) => {
 // ---------------------------------------------------------------------------
 
 router.post("/atividade/:activityID", (req, res) => {
-  const { activityID } = req.params;
-  const body = req.body || {};
-  const studentID = body["Inven!RAstdID"];
-  const jsonParams = body.json_params ?? {};
-
-  if (!studentID) {
-    return res.status(400).json({ error: "Missing Inven!RAstdID in request body" });
-  }
-  if (body.activityID && String(body.activityID) !== activityID) {
-    return res.status(400).json({ error: "activityID in body does not match the URL" });
-  }
-  if (typeof jsonParams !== "object" || Array.isArray(jsonParams)) {
-    return res.status(400).json({ error: "json_params must be an object" });
-  }
-
-  const path = instanceManager.initActivity(activityID, String(studentID), jsonParams);
-  if (!path) {
-    return res.status(404).json({ error: "Activity not deployed" });
-  }
-  res.type("text/plain").send(`${baseUrl(req)}${path}`);
+  const result = invenRAAdapter.provideActivity(req.params.activityID, req.body || {});
+  if (!result.ok) return sendError(res, result);
+  res.type("text/plain").send(`${baseUrl(req)}${result.path}`);
 });
 
 router.get("/atividade/:activityID/aluno/:studentID", (req, res) => {

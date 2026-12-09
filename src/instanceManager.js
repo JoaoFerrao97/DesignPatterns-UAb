@@ -9,16 +9,18 @@
 
 const Database = require("./Database/database");
 
-// InitActivity(activityID, Inven!RAstdID, json_params) -> student path | null
+// InitActivity(activityID, studentID, config) -> student path | null
+// Receives the INTERNAL format: the Inven!RA Adapter has already read
+// "Inven!RAstdID" (-> studentID) and json_params (-> config) from the request.
 // Returns null when the activity was never deployed.
-function initActivity(activityID, studentID, jsonParams) {
+function initActivity(activityID, studentID, config) {
   const db = Database.getInstance();
 
   if (!db.getDeployment(activityID)) {
     return null;
   }
 
-  db.saveSessionParams(activityID, studentID, jsonParams);
+  db.saveSessionParams(activityID, studentID, config);
 
   return `/atividade/${encodeURIComponent(activityID)}/aluno/${encodeURIComponent(studentID)}`;
 }
