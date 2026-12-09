@@ -9,6 +9,7 @@
 
 const Database = require("./Database/database");
 const analyticsAnalyzer = require("./analyticsAnalyzer");
+const { createQuestion } = require("./QuestionFactory/questionFactory");
 
 // Interactions the exercises page can send.
 const METRICS = ["inicio", "resposta", "conclusao"];
@@ -31,20 +32,20 @@ function logStudentInteraction(activityID, studentID, metric, value) {
     return { ok: false, error: "invalid_metric" };
   }
 
-  const sessionQuestions = db.queryQuestions(config).map((q) => q.id);
+  const sessionQuestions = db.queryQuestions(config).map(createQuestion);
 
   if (metric === "inicio") {
-    value = { perguntas: sessionQuestions };
+    value = { perguntas: sessionQuestions.map((q) => q.id) };
   }
   if (metric === "resposta") {
-    const valid =
-      value &&
-      sessionQuestions.includes(value.pergunta) &&
-      (typeof value.resposta === "string" || typeof value.resposta === "boolean");
-    if (!valid) {
+    // The question itself (Factory Method) says whether the answer is one of
+    // its options, whatever its type.
+    const question = value && sessionQuestions.find((q) => q.id === value.pergunta);
+    const answer = value && value.resposta !== undefined ? String(value.resposta) : undefined;
+    if (!question || answer === undefined || !question.isValidAnswer(answer)) {
       return { ok: false, error: "invalid_value" };
     }
-    value = { pergunta: value.pergunta, resposta: String(value.resposta) };
+    value = { pergunta: question.id, resposta: answer };
   }
   if (metric === "conclusao") {
     value = {};

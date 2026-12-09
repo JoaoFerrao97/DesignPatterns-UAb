@@ -12,6 +12,10 @@
 //     "conclusao" (null while the student hasn't submitted)
 //   - log_com_registo_de_operacoes: every interaction, in order
 // It reads nothing from the Database: it only evaluates the data it gets.
+// Correcting and describing an answer is done by each Question object
+// (Factory Method), so this file never checks the question type.
+
+const { createQuestion } = require("./QuestionFactory/questionFactory");
 
 function seconds(fromIso, toIso) {
   return Math.round((Date.parse(toIso) - Date.parse(fromIso)) / 1000);
@@ -21,20 +25,17 @@ function hhmmss(iso) {
   return iso.slice(11, 19);
 }
 
-function describeAnswer(value) {
-  if (value === "true") return "Verdadeiro";
-  if (value === "false") return "Falso";
-  return value;
-}
-
-function describe(interaction) {
+function describe(interaction, questionsById) {
   const { metric, value = {}, timestamp } = interaction;
   const time = hhmmss(timestamp);
   switch (metric) {
     case "inicio":
       return `${time} iniciou (${(value.perguntas || []).length} perguntas)`;
-    case "resposta":
-      return `${time} respondeu ${value.pergunta}: ${describeAnswer(value.resposta)}`;
+    case "resposta": {
+      const question = questionsById.get(value.pergunta);
+      const answer = question ? question.describeAnswer(value.resposta) : value.resposta;
+      return `${time} respondeu ${value.pergunta}: ${answer}`;
+    }
     case "conclusao":
       return `${time} submeteu`;
     default:
@@ -42,7 +43,7 @@ function describe(interaction) {
   }
 }
 
-function evaluateStudent({ studentID, interactions }, answerKey) {
+function evaluateStudent({ studentID, interactions }, questionsById) {
   const starts = interactions.filter((i) => i.metric === "inicio");
   const ends = interactions.filter((i) => i.metric === "conclusao");
 
@@ -60,10 +61,10 @@ function evaluateStudent({ studentID, interactions }, answerKey) {
   // go above 100%.
   const counted = shown.length ? [...answers].filter(([id]) => shown.includes(id)) : [...answers];
   const total = shown.length || answers.size;
-  const correct = counted.filter(
-    ([questionId, answer]) =>
-      answerKey.has(questionId) && String(answerKey.get(questionId)) === String(answer)
-  ).length;
+  const correct = counted.filter(([questionId, answer]) => {
+    const question = questionsById.get(questionId);
+    return question !== undefined && question.isCorrect(answer);
+  }).length;
 
   return {
     studentID,
@@ -73,15 +74,17 @@ function evaluateStudent({ studentID, interactions }, answerKey) {
         starts.length && ends.length
           ? seconds(starts[0].timestamp, ends[ends.length - 1].timestamp)
           : null,
-      log_com_registo_de_operacoes: interactions.map(describe).join("; "),
+      log_com_registo_de_operacoes: interactions
+        .map((interaction) => describe(interaction, questionsById))
+        .join("; "),
     },
   };
 }
 
 // EvaluateAnalytics({ records, questions }) -> [{ studentID, metrics }]
 function evaluateAnalytics({ records, questions }) {
-  const answerKey = new Map(questions.map((q) => [q.id, q.correta]));
-  return records.map((record) => evaluateStudent(record, answerKey));
+  const questionsById = new Map(questions.map((data) => [data.id, createQuestion(data)]));
+  return records.map((record) => evaluateStudent(record, questionsById));
 }
 
 module.exports = { evaluateAnalytics };

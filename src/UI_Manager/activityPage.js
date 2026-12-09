@@ -4,35 +4,27 @@
 // browser - never the correct answers.
 
 const Database = require("../Database/database");
+const { createQuestion } = require("../QuestionFactory/questionFactory");
 const { readTemplate, fillTemplate, escapeHtml } = require("./helpers/htmlHelpers");
 const { labelOf } = require("./helpers/labels");
 
 const TEMPLATE = readTemplate("activity.html");
 
-// Random order, so the correct option isn't always in the same place.
-function shuffle(list) {
-  const copy = [...list];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
 function renderOption(questionId, value, text) {
   return `<label class="opcao"><input type="radio" name="${escapeHtml(questionId)}" value="${escapeHtml(value)}"> ${escapeHtml(text)}</label>`;
 }
 
+// Works for any question type: the Question object (created by the Factory
+// Method) says which options it has and how its type is called.
 function renderQuestion(question, index) {
-  const options =
-    question.tipo === "verdadeiro_falso"
-      ? renderOption(question.id, "true", "Verdadeiro") + renderOption(question.id, "false", "Falso")
-      : shuffle(question.opcoes).map((o) => renderOption(question.id, o, o)).join("");
-  const tipo = question.tipo === "verdadeiro_falso" ? "Verdadeiro ou falso" : "Escolha múltipla";
+  const options = question
+    .getOptions()
+    .map((option) => renderOption(question.id, option.value, option.text))
+    .join("");
 
   return `<fieldset class="pergunta">
       <legend>${index}. ${escapeHtml(question.enunciado)}</legend>
-      <p class="tipo">${tipo}</p>
+      <p class="tipo">${escapeHtml(question.getTypeLabel())}</p>
       ${options}
     </fieldset>`;
 }
@@ -45,7 +37,7 @@ function getActivityHTML(activityID, studentID) {
   if (!config) {
     return null;
   }
-  const questions = db.queryQuestions(config);
+  const questions = db.queryQuestions(config).map(createQuestion);
 
   const configuracao =
     Object.entries(config)
